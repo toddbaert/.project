@@ -37,3 +37,4 @@ jobs:
           title: "chore: sync maintainers from community"
           body: Generated from the workgroup configs in open-feature/community.
           delete-branch: true
+          token: ${{ secrets.RELEASE_PLEASE_ACTION_TOKEN }}

@@ -1,0 +1,39 @@
+name: Sync maintainers
+
+on:
+  schedule:
+    - cron: "0 6 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: open-feature/community
+          path: community
+          persist-credentials: false
+
+      - name: Generate maintainers.yaml
+        run: |
+          docker run --rm -v "$PWD:/work" -w /work ghcr.io/open-feature/community-tooling:v0 \
+            -config=community/config -dot-project-output=maintainers.yaml
+          rm -rf community
+
+      - uses: peter-evans/create-pull-request@197560e40247a4a511e4a792e6dbcfbcabd37b03 # v8.1.4
+        with:
+          branch: chore/sync-maintainers
+          commit-message: "chore: sync maintainers from community"
+          title: "chore: sync maintainers from community"
+          body: Generated from the workgroup configs in open-feature/community.
+          delete-branch: true
